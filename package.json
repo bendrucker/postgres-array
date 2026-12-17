@@ -17,7 +17,8 @@
     "node": ">=12"
   },
   "scripts": {
-    "test": "standard && tape test.js"
+    "test": "standard && tape test.js",
+    "test:property": "tape test-property.mjs"
   },
   "types": "index.d.ts",
   "keywords": [
@@ -27,6 +28,7 @@
   ],
   "dependencies": {},
   "devDependencies": {
+    "@hegeldev/hegel": "^0.6.7",
     "standard": "^17.0.0",
     "tape": "^5.0.0"
   },
