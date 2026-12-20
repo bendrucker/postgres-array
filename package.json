@@ -18,7 +18,8 @@
   },
   "scripts": {
     "test": "standard && tape test.js",
-    "test:property": "tape test-property.mjs"
+    "test:property": "tape test-property.mjs",
+    "test:types": "tsc -p tsconfig.json"
   },
   "types": "index.d.ts",
   "keywords": [
@@ -30,7 +31,8 @@
   "devDependencies": {
     "@hegeldev/hegel": "^0.6.7",
     "standard": "^17.0.0",
-    "tape": "^5.0.0"
+    "tape": "^5.0.0",
+    "typescript": "^7.1.2"
   },
   "files": [
     "index.js",
