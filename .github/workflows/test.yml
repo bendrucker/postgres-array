@@ -6,16 +6,15 @@ jobs:
     strategy:
       matrix:
         node-version:
-        - '12'
-        - '14'
+        - '22'
+        - 'lts/*'
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v1
+      uses: actions/setup-node@v4
       with:
         node-version: ${{ matrix.node-version }}
-    # Hegel's native dependency (koffi) has an install script that fails on these Node versions
-    - run: npm install --ignore-scripts
+    - run: npm install
     - run: npm test
   property:
     runs-on: ubuntu-latest
