@@ -44,6 +44,9 @@ function makeParseArrayWithTransform (transform) {
     let currentStringStart = position
     let currentString = ''
     let expectValue = true
+    // Index of the next backslash, or -1 if none remain. The first quoted element
+    // finds it, because V8 can move a search from here into the loop and repeat it.
+    let backSlash = 0
 
     for (; position < rbraceIndex; ++position) {
       let char = str[position]
@@ -55,7 +58,10 @@ function makeParseArrayWithTransform (transform) {
         // It's escaped
         currentStringStart = ++position
         let dquot = str.indexOf(DQUOT, currentStringStart)
-        let backSlash = str.indexOf(BACKSLASH, currentStringStart)
+        // Search again only after passing the last match, so parsing stays linear
+        if (backSlash !== -1 && backSlash < currentStringStart) {
+          backSlash = str.indexOf(BACKSLASH, currentStringStart)
+        }
         while (backSlash !== -1 && backSlash < dquot) {
           position = backSlash
           const part = str.slice(currentStringStart, position)
@@ -67,6 +73,9 @@ function makeParseArrayWithTransform (transform) {
           }
           // Either way, find the next backslash
           backSlash = str.indexOf(BACKSLASH, position)
+        }
+        if (dquot === -1) {
+          throw new Error('Invalid array text - unterminated quoted element')
         }
         position = dquot
         const part = str.slice(currentStringStart, position)
