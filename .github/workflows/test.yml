@@ -26,3 +26,4 @@ jobs:
         node-version: '24'
     - run: npm install
     - run: npm run test:property
+    - run: npm run test:types
