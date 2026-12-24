@@ -32,6 +32,32 @@ test(function (t) {
   t.end()
 })
 
+test('scans quoted elements in linear time', function (t) {
+  class CountingString extends String {
+    indexOf (needle, from = 0) {
+      const index = super.indexOf(needle, from)
+      this.scanned = (this.scanned || 0) + (index === -1 ? this.length : index + 1) - from
+      return index
+    }
+  }
+
+  const elements = Array(2000).fill('"a b"')
+  for (const last of ['"a b"', '"a\\"b"']) {
+    const source = new CountingString(`{${elements.join(',')},${last}}`)
+    t.equal(array.parse(source).length, 2001)
+    t.ok(source.scanned <= 4 * source.length, `scans a bounded multiple of the input ending in ${last}`)
+  }
+  t.deepEqual(array.parse('{"a b","c\\\\d","e f","g\\"h"}'), ['a b', 'c\\d', 'e f', 'g"h'], 'mixed escapes')
+  t.end()
+})
+
+test('throws on an unterminated quoted element', function (t) {
+  for (const input of ['{"a}', '{a,"b}', '{"a\\"}', '{"}', '{{"a}}', '{"a\\"b","c}']) {
+    t.throws(() => array.parse(input), /unterminated quoted element/, input)
+  }
+  t.end()
+})
+
 function intArray (string) {
   return array.parse(string, value => parseInt(value, 10))
 }
